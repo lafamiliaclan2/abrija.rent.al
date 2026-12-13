@@ -56,6 +56,18 @@ h2{font-size:clamp(2rem,6vw,3rem);margin-bottom:28px;font-weight:700}
 .map{width:100%;height:100%;min-height:320px;border:0;border-radius:10px;filter:grayscale(.3)}
 footer{border-top:1px solid var(--line);padding:24px 0 96px;color:var(--muted);font-size:.9rem}
 .wa{position:fixed;right:16px;bottom:16px;z-index:6;background:#25D366;color:#073B1B;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;box-shadow:0 6px 20px rgba(0,0,0,.5);text-decoration:none;font:800 .8rem Barlow}
+.car{position:relative}
+.badge{position:absolute;top:12px;left:12px;padding:4px 12px;border-radius:999px;font-weight:600;font-size:.85rem;background:#1c7a43;color:#fff}
+.badge.z{background:#a32a1f}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:22px;width:min(440px,92vw)}
+dialog::backdrop{background:rgba(0,0,0,.7)}
+dialog h3{font-size:1.8rem;margin-bottom:6px}
+dialog label{display:block;font-size:.85rem;color:var(--muted);margin:12px 0 4px}
+dialog input,dialog textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+dialog .d2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+dialog .hp{position:absolute;left:-9999px}
+#rm{min-height:1.5em;margin:10px 0 0}
 [hidden]{display:none!important}
 @media(max-width:720px){nav{display:none}.two{grid-template-columns:1fr}.bar .btn{margin-left:auto;padding:9px 16px}}
 </style>
@@ -89,6 +101,16 @@ footer{border-top:1px solid var(--line);padding:24px 0 96px;color:var(--muted);f
 </main>
 
 <footer><div class="wrap">© <span id="yr"></span> <span id="foot"></span> · <span id="addr"></span></div></footer>
+<dialog id="dlg"><form id="rf">
+  <h3>Rezervo makinën</h3><p id="rcar" style="margin:0;color:var(--or);font-weight:600"></p>
+  <label for="rn">Emri</label><input id="rn" required maxlength="80" autocomplete="name">
+  <label for="rp">Telefoni</label><input id="rp" type="tel" required maxlength="30" autocomplete="tel">
+  <div class="d2"><div><label for="rfrom">Nga data</label><input id="rfrom" type="date"></div><div><label for="rto">Deri më</label><input id="rto" type="date"></div></div>
+  <label for="rnote">Koment (opsionale)</label><textarea id="rnote" rows="2" maxlength="500"></textarea>
+  <input class="hp" id="rweb" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <p id="rm" role="status"></p>
+  <div class="cta"><button class="btn" type="submit" id="rsend">Dërgo rezervimin</button><button class="btn o" type="button" id="rclose">Mbyll</button></div>
+</form></dialog>
 <a class="wa" id="waFloat" href="#" aria-label="WhatsApp">WA</a>
 
 <script>
@@ -109,8 +131,11 @@ fetch("/api/content").then(r=>r.json()).then(c=>{
     const d=el("article","car");
     if(x.image){const i=el("img");i.src=x.image;i.alt=x.name;i.loading="lazy";d.append(i)}
     const b=el("div","b");b.append(el("h3",0,x.name),el("p",0,x.details));
+    d.append(el("span","badge"+(x.busy?" z":""),x.busy?"E zënë":"E lirë"));
     const p=el("div","pr");p.append(el("strong",0,x.price||"Çmimi sipas kërkesës"));
-    const a=el("a","btn","Rezervo");a.href=wa("Përshëndetje, dua të rezervoj "+x.name+".");p.append(a);
+    const a=el("button","btn",x.busy?"E zënë":"Rezervo");a.type="button";
+    if(x.busy)a.disabled=true;else a.onclick=()=>openRes(x.name);
+    p.append(a);
     b.append(p);d.append(b);return d}));
   if(c.gallery.length){$("galeria").hidden=false;$("gallery").replaceChildren(...c.gallery.map(u=>{const i=el("img");i.src=u;i.alt="Foto nga Abrija";i.loading="lazy";return i}))}
   const L=[];
@@ -125,6 +150,21 @@ fetch("/api/content").then(r=>r.json()).then(c=>{
   $("links").replaceChildren(...L.map(([t,s,h])=>{const a=el("a");a.href=h;if(h.startsWith("http"))a.target="_blank",a.rel="noopener";const d=el("div");d.append(t,Object.assign(el("small"),{textContent:s}));a.append(d);return a}));
   $("map").src="https://maps.google.com/maps?q="+q+"&z=16&output=embed";
 }).catch(()=>{$("tagline").textContent="Faqja nuk u ngarkua"});
+const dlg=$("dlg");
+function openRes(car){$("rcar").textContent=car;$("rm").textContent="";$("rm").style.color="";$("rsend").disabled=false;
+  const t=new Date().toISOString().slice(0,10);$("rfrom").min=t;$("rto").min=t;dlg.showModal()}
+$("rclose").onclick=()=>dlg.close();
+$("rf").onsubmit=async e=>{
+  e.preventDefault();$("rsend").disabled=true;$("rm").style.color="";$("rm").textContent="Po dërgohet…";
+  try{
+    const r=await fetch("/api/reservations",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
+      car:$("rcar").textContent,name:$("rn").value,phone:$("rp").value,from:$("rfrom").value,to:$("rto").value,note:$("rnote").value,website:$("rweb").value})});
+    const j=await r.json();
+    if(!r.ok)throw new Error(j.error||"Gabim");
+    $("rm").style.color="#4cd98a";$("rm").textContent="Rezervimi u dërgua. Do të të kontaktojmë shpejt.";
+    $("rf").reset();setTimeout(()=>dlg.close(),2200);
+  }catch(err){$("rm").style.color="#ff7a6b";$("rm").textContent=err.message;$("rsend").disabled=false}
+};
 </script>
 </body>
 </html>
