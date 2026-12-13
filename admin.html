@@ -23,7 +23,7 @@ button.r{background:none;color:#ff7a6b;border:1px solid #4a2622}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
 .grid .card{padding:6px;margin:0}.grid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;display:block}
 .bottom{position:fixed;left:0;right:0;bottom:0;background:#0A0A0Aee;border-top:1px solid var(--line);padding:12px 16px;display:flex;gap:12px;align-items:center;justify-content:center}
-#msg{min-width:8em}.ok{color:#4cd98a}.err{color:#ff7a6b}
+#msg{min-width:8em}.st{background:#1c7a43;color:#fff}.st.z{background:#a32a1f}.ok{color:#4cd98a}.err{color:#ff7a6b}
 :focus-visible{outline:3px solid #fff;outline-offset:2px}[hidden]{display:none!important}
 </style>
 </head>
@@ -42,7 +42,7 @@ button.r{background:none;color:#ff7a6b;border:1px solid #4a2622}
 
 <script>
 const $=id=>document.getElementById(id);
-let tok=sessionStorage.getItem("t")||"",D=null;
+let tok=sessionStorage.getItem("t")||"",D=null,R=[];
 const H=()=>({"Content-Type":"application/json",Authorization:"Bearer "+tok});
 const el=(t,p={},...k)=>{const e=document.createElement(t);Object.assign(e,p);e.append(...k);return e};
 
@@ -71,6 +71,18 @@ function say(t,c){$("msg").textContent=t;$("msg").className=c||""}
 
 function render(){
   const f=$("form");f.replaceChildren();
+  f.append(el("h2",{},"Rezervimet ("+R.length+")"),el("button",{className:"g",textContent:"Rifresko",onclick:async()=>{await loadR();render()}}));
+  if(!R.length)f.append(el("p",{style:"color:var(--muted)"},"Nuk ka rezervime."));
+  R.forEach(r=>{
+    const d=r.from?("nga "+r.from+(r.to?" deri "+r.to:"")):"pa datë";
+    const c=el("div",{className:"card"},el("b",{},r.car+" · "+r.name),el("div",{style:"color:var(--muted)"},d+" · "+new Date(r.at).toLocaleString("sq-AL")));
+    if(r.note)c.append(el("div",{},r.note));
+    const num=r.phone.replace(/\D/g,"");
+    c.append(el("div",{className:"row"},
+      el("a",{href:"tel:"+r.phone,textContent:"Telefono "+r.phone,style:"color:var(--or)"}),
+      el("a",{href:"https://wa.me/"+num,target:"_blank",textContent:"WhatsApp",style:"color:var(--or)"}),
+      el("button",{className:"r",textContent:"Fshije",onclick:()=>delRes(r.id)})));
+    f.append(c)});
   f.append(el("h2",{},"Faqja"),inp("Emri i biznesit",D,"brand"),inp("Slogani (ndaje me ·)",D,"tagline"),
     inp("Hyrje",D,"intro",1),inp("Rreth nesh",D,"about",1));
 
@@ -83,6 +95,9 @@ function render(){
   D.cars.forEach((x,i)=>{
     const c=el("div",{className:"card"});
     if(x.image)c.append(el("img",{className:"th",src:x.image}));
+    c.append(el("button",{className:"st"+(x.busy?" z":""),style:"width:100%;margin-bottom:6px",
+      textContent:x.busy?"E ZËNË · kliko për ta bërë të lirë":"E LIRË · kliko për ta bërë të zënë",
+      onclick:async()=>{x.busy=!x.busy;render();await save()}}));
     c.append(inp("Emri",x,"name"),inp("Përshkrimi",x,"details"),inp("Çmimi (p.sh. 50€ / ditë)",x,"price"));
     c.append(el("div",{className:"row"},
       el("button",{className:"g",textContent:x.image?"Ndrysho foton":"Shto foto",onclick:()=>pick(false,u=>{x.image=u;render()})}),
@@ -110,8 +125,16 @@ function render(){
   f.append(el("div",{className:"row"},el("button",{className:"g",textContent:"Ndrysho logon",onclick:()=>pick(false,u=>{D.logo=u;render()})})));
 }
 
+async function loadR(){
+  const r=await fetch("/api/reservations",{headers:H()});R=r.ok?await r.json():[];
+}
+async function delRes(id){
+  if(!confirm("Ta fshij këtë rezervim?"))return;
+  const r=await fetch("/api/reservations/"+id,{method:"DELETE",headers:H()});
+  if(r.ok){R=R.filter(x=>x.id!==id);render();say("Rezervimi u fshi.","ok")}else say("Nuk u fshi.","err");
+}
 async function open(){
-  D=await(await fetch("/api/content")).json();
+  D=await(await fetch("/api/content")).json();await loadR();
   $("login").hidden=true;$("ed").hidden=false;$("bar").hidden=false;render();
 }
 async function login(){
@@ -122,10 +145,11 @@ async function login(){
 }
 $("go").onclick=login;
 $("pw").onkeydown=e=>{if(e.key==="Enter")login()};
-$("save").onclick=async()=>{
+async function save(){
   const r=await fetch("/api/content",{method:"PUT",headers:H(),body:JSON.stringify(D)});
   say(r.ok?"U ruajt.":"Nuk u ruajt. Hyr përsëri.",r.ok?"ok":"err");
-};
+}
+$("save").onclick=save;
 $("out").onclick=()=>{sessionStorage.removeItem("t");location.reload()};
 if(tok)fetch("/api/login",{method:"POST",headers:H()}).then(r=>r.ok?open():sessionStorage.removeItem("t"));
 </script>
