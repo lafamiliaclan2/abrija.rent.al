@@ -4,7 +4,7 @@ export const config = { path: "/api/*" };
 
 const DEFAULT = {
   brand: "ABRIJA rental",
-  logo: "/img/logo.jpg",
+  logo: "/logo.jpg",
   tagline: "Rent a car · Take a trip",
   intro: "Makina me qera, taksi 24 orë, ture turistike dhe apartamente me qera në Qerret e Kavajë. Siguri, cilësi, besueshmëri.",
   about: "Të presim në Qerret, pranë Market Abrija. Mundësojmë dorëzim të makinës në aeroport, çdo ditë të javës.",
@@ -15,11 +15,11 @@ const DEFAULT = {
     { title: "Apartamente me qera", text: "Qëndrim pranë detit në Qerret." }
   ],
   cars: [
-    { name: "Audi S8", details: "Limuzinë sportive, lukse e plotë", price: "", image: "/img/s8.jpg" },
-    { name: "Audi A8", details: "Presidential executive, ideale për ceremoni", price: "", image: "/img/a8.jpg" },
-    { name: "Porsche Panamera", details: "Sport dhe rehati", price: "", image: "/img/panamera.jpg" },
-    { name: "Mercedes E350 W212", details: "Viti 2015, elegante dhe e rehatshme", price: "", image: "/img/e350.jpg" },
-    { name: "Golf 6 2.0", details: "Praktike për udhëtime të përditshme", price: "", image: "/img/golf.jpg" }
+    { name: "Audi S8", details: "Limuzinë sportive, lukse e plotë", price: "", image: "/s8.jpg" },
+    { name: "Audi A8", details: "Presidential executive, ideale për ceremoni", price: "", image: "/a8.jpg" },
+    { name: "Porsche Panamera", details: "Sport dhe rehati", price: "", image: "/panamera.jpg" },
+    { name: "Mercedes E350 W212", details: "Viti 2015, elegante dhe e rehatshme", price: "", image: "/e350.jpg" },
+    { name: "Golf 6 2.0", details: "Praktike për udhëtime të përditshme", price: "", image: "/golf.jpg" }
   ],
   gallery: [],
   contact: {
