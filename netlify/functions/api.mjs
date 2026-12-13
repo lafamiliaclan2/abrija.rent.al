@@ -52,7 +52,7 @@ function sanitize(b) {
     brand: s(b.brand, 80), logo: img(b.logo), tagline: s(b.tagline, 120),
     intro: s(b.intro, 600), about: s(b.about, 1200),
     services: list(b.services, 12).map((x) => ({ title: s(x.title, 80), text: s(x.text, 300) })),
-    cars: list(b.cars, 40).map((x) => ({ name: s(x.name, 80), details: s(x.details, 200), price: s(x.price, 60), image: img(x.image) })),
+    cars: list(b.cars, 40).map((x) => ({ name: s(x.name, 80), details: s(x.details, 200), price: s(x.price, 60), image: img(x.image), busy: !!x.busy })),
     gallery: list(b.gallery, 60).map(img).filter(Boolean),
     contact: {
       phone: s(c.phone, 30), whatsapp: s(c.whatsapp, 30).replace(/\D/g, ""), email: s(c.email, 120),
@@ -96,6 +96,31 @@ export default async (req) => {
     const buf = await images.get(route.slice(5), { type: "arrayBuffer" });
     if (!buf) return new Response("Not found", { status: 404 });
     return new Response(buf, { headers: { "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=31536000, immutable" } });
+  }
+  if (route === "/reservations" && req.method === "POST") {
+    let b;
+    try { b = await req.json(); } catch { return json({ error: "JSON i pavlefshëm." }, 400); }
+    if (b.website) return json({ ok: true });
+    const r = {
+      id: crypto.randomUUID(), car: s(b.car, 80), name: s(b.name, 80), phone: s(b.phone, 30),
+      from: s(b.from, 10), to: s(b.to, 10), note: s(b.note, 500), at: new Date().toISOString()
+    };
+    if (!r.name || r.phone.replace(/\D/g, "").length < 6) return json({ error: "Shkruaj emrin dhe numrin e telefonit." }, 400);
+    const all = (await content.get("reservations", { type: "json" })) ?? [];
+    all.unshift(r);
+    await content.setJSON("reservations", all.slice(0, 300));
+    return json({ ok: true });
+  }
+  if (route === "/reservations" && req.method === "GET") {
+    if (!authed(req)) return json({ error: "Nuk ke leje." }, 401);
+    return json((await content.get("reservations", { type: "json" })) ?? []);
+  }
+  if (route.startsWith("/reservations/") && req.method === "DELETE") {
+    if (!authed(req)) return json({ error: "Nuk ke leje." }, 401);
+    const id = route.slice(14);
+    const all = (await content.get("reservations", { type: "json" })) ?? [];
+    await content.setJSON("reservations", all.filter((r) => r.id !== id));
+    return json({ ok: true });
   }
   return json({ error: "Nuk u gjet." }, 404);
 };
