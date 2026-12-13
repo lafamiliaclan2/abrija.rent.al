@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Abrija Rental · Makina me qera në Qerret, Kavajë</title>
+<meta name="description" content="Makina me qera, taksi 24 orë, ture turistike dhe apartamente me qera në Qerret, Kavajë. Dorëzim në aeroport.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0A0A0A;--panel:#151515;--line:#2A2A2A;--ink:#F5F2EC;--muted:#A9A39A;--or:#F28C1B}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Barlow,system-ui,sans-serif}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",Impact,sans-serif;text-transform:uppercase;line-height:1;margin:0}
+a{color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+header{position:sticky;top:0;z-index:5;background:rgba(10,10,10,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:14px;height:64px}
+.bar img{width:44px;height:44px;border-radius:50%}
+.bar b{font:800 1.35rem "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.02em}
+nav{margin-left:auto;display:flex;gap:20px}
+nav a{text-decoration:none;color:var(--muted);font-weight:500}
+nav a:hover{color:var(--or)}
+.btn{display:inline-block;background:var(--or);color:#111;font-weight:600;padding:12px 22px;border-radius:999px;text-decoration:none}
+.btn.o{background:none;color:var(--ink);border:1.5px solid var(--line)}
+.btn:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.hero{padding:72px 0 64px}
+.hero h1{font-size:clamp(3.4rem,13vw,8rem);font-weight:800;letter-spacing:-.01em}
+.hero h1 span{display:block;color:var(--or)}
+.hero p{max-width:34em;color:var(--muted);font-size:1.15rem;margin:22px 0 28px}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+section{padding:56px 0;border-top:1px solid var(--line)}
+h2{font-size:clamp(2rem,6vw,3rem);margin-bottom:28px;font-weight:700}
+.svc{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0}
+.svc div{padding:20px 20px 20px 0}
+.svc h3{font-size:1.5rem;color:var(--or);margin-bottom:8px}
+.svc p{margin:0;color:var(--muted)}
+.cars{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:20px}
+.car{background:var(--panel);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.car img{width:100%;aspect-ratio:3/2;object-fit:cover;display:block;background:#222}
+.car .b{padding:16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.car h3{font-size:1.7rem}
+.car p{margin:0;color:var(--muted);font-size:.98rem}
+.car .pr{margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.car .pr strong{font:700 1.3rem "Barlow Condensed",sans-serif;color:var(--or)}
+.car .pr a{font-size:.95rem;padding:9px 16px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.gal img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:32px}
+.links{display:grid;gap:10px}
+.links a{display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--panel);border-radius:10px;text-decoration:none;font-weight:500}
+.links a:hover{outline:1.5px solid var(--or)}
+.links small{display:block;color:var(--muted);font-weight:400}
+.map{width:100%;height:100%;min-height:320px;border:0;border-radius:10px;filter:grayscale(.3)}
+footer{border-top:1px solid var(--line);padding:24px 0 96px;color:var(--muted);font-size:.9rem}
+.wa{position:fixed;right:16px;bottom:16px;z-index:6;background:#25D366;color:#073B1B;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;box-shadow:0 6px 20px rgba(0,0,0,.5);text-decoration:none;font:800 .8rem Barlow}
+[hidden]{display:none!important}
+@media(max-width:720px){nav{display:none}.two{grid-template-columns:1fr}.bar .btn{margin-left:auto;padding:9px 16px}}
+</style>
+</head>
+<body>
+<header><div class="wrap bar">
+  <img id="logo" alt="" width="44" height="44"><b id="brand">Abrija rental</b>
+  <nav><a href="#flota">Flota</a><a href="#sherbime">Shërbime</a><a href="#kontakt">Kontakt</a></nav>
+  <a class="btn" id="callTop" href="#">Telefono</a>
+</div></header>
+
+<main>
+<div class="wrap hero">
+  <h1 id="tagline"></h1>
+  <p id="intro"></p>
+  <div class="cta"><a class="btn" id="waHero" href="#">Shkruaj në WhatsApp</a><a class="btn o" href="#flota">Shiko makinat</a></div>
+</div>
+
+<section id="sherbime"><div class="wrap"><h2>Shërbimet</h2><div class="svc" id="services"></div></div></section>
+<section id="flota"><div class="wrap"><h2>Flota jonë e makinave</h2><div class="cars" id="cars"></div></div></section>
+<section id="galeria" hidden><div class="wrap"><h2>Galeria</h2><div class="gal" id="gallery"></div></div></section>
+
+<section id="kontakt"><div class="wrap two">
+  <div>
+    <h2>Kontakt</h2>
+    <p id="about" style="color:var(--muted);margin-top:-8px"></p>
+    <div class="links" id="links"></div>
+  </div>
+  <div><h2>Ku ndodhemi</h2><iframe class="map" id="map" title="Harta e vendndodhjes" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+</div></section>
+</main>
+
+<footer><div class="wrap">© <span id="yr"></span> <span id="foot"></span> · <span id="addr"></span></div></footer>
+<a class="wa" id="waFloat" href="#" aria-label="WhatsApp">WA</a>
+
+<script>
+const $=id=>document.getElementById(id);
+const el=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e};
+$("yr").textContent=new Date().getFullYear();
+fetch("/api/content").then(r=>r.json()).then(c=>{
+  const k=c.contact, wa=n=>"https://wa.me/"+k.whatsapp+"?text="+encodeURIComponent(n||"Përshëndetje, dua informacion për makinat me qera.");
+  document.title=c.brand+" · Makina me qera në Qerret, Kavajë";
+  $("brand").textContent=c.brand; $("foot").textContent=c.brand; $("addr").textContent=k.address;
+  if(c.logo){$("logo").src=c.logo}else{$("logo").hidden=true}
+  const parts=c.tagline.split("·").map(x=>x.trim());
+  $("tagline").replaceChildren(parts[0]||"",...(parts[1]?[Object.assign(el("span"),{textContent:parts[1]})]:[]));
+  $("intro").textContent=c.intro; $("about").textContent=c.about;
+  $("callTop").href="tel:"+k.phone; $("waHero").href=wa(); $("waFloat").href=wa();
+  $("services").replaceChildren(...c.services.map(s=>{const d=el("div");d.append(el("h3",0,s.title),el("p",0,s.text));return d}));
+  $("cars").replaceChildren(...c.cars.map(x=>{
+    const d=el("article","car");
+    if(x.image){const i=el("img");i.src=x.image;i.alt=x.name;i.loading="lazy";d.append(i)}
+    const b=el("div","b");b.append(el("h3",0,x.name),el("p",0,x.details));
+    const p=el("div","pr");p.append(el("strong",0,x.price||"Çmimi sipas kërkesës"));
+    const a=el("a","btn","Rezervo");a.href=wa("Përshëndetje, dua të rezervoj "+x.name+".");p.append(a);
+    b.append(p);d.append(b);return d}));
+  if(c.gallery.length){$("galeria").hidden=false;$("gallery").replaceChildren(...c.gallery.map(u=>{const i=el("img");i.src=u;i.alt="Foto nga Abrija";i.loading="lazy";return i}))}
+  const L=[];
+  L.push(["Telefono",k.phone,"tel:"+k.phone]);
+  L.push(["WhatsApp",k.phone,wa()]);
+  if(k.email)L.push(["Email",k.email,"mailto:"+k.email]);
+  if(k.instagram)L.push(["Instagram","@"+k.instagram,"https://instagram.com/"+k.instagram]);
+  if(k.tiktok)L.push(["TikTok","@"+k.tiktok,"https://www.tiktok.com/@"+k.tiktok]);
+  if(k.facebook)L.push(["Facebook","Abrija Travel",k.facebook]);
+  const q=encodeURIComponent(k.map||k.address);
+  L.push(["Adresa",k.address,"https://www.google.com/maps/search/?api=1&query="+q]);
+  $("links").replaceChildren(...L.map(([t,s,h])=>{const a=el("a");a.href=h;if(h.startsWith("http"))a.target="_blank",a.rel="noopener";const d=el("div");d.append(t,Object.assign(el("small"),{textContent:s}));a.append(d);return a}));
+  $("map").src="https://maps.google.com/maps?q="+q+"&z=16&output=embed";
+}).catch(()=>{$("tagline").textContent="Faqja nuk u ngarkua"});
+</script>
+</body>
+</html>

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Paneli · Abrija Rental</title>
+<style>
+:root{--bg:#0A0A0A;--panel:#151515;--line:#2A2A2A;--ink:#F5F2EC;--muted:#A9A39A;--or:#F28C1B}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:24px 16px 120px}
+h1{font-size:1.5rem;margin:0 0 18px}h2{font-size:1.15rem;margin:34px 0 12px;color:var(--or)}
+label{display:block;font-size:.85rem;color:var(--muted);margin:12px 0 4px}
+input,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit}
+textarea{min-height:70px;resize:vertical}
+button{background:var(--or);color:#111;border:0;padding:10px 16px;border-radius:8px;font:600 .95rem system-ui;cursor:pointer}
+button.g{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+button.r{background:none;color:#ff7a6b;border:1px solid #4a2622}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.th{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:8px;background:#222;display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.grid .card{padding:6px;margin:0}.grid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;display:block}
+.bottom{position:fixed;left:0;right:0;bottom:0;background:#0A0A0Aee;border-top:1px solid var(--line);padding:12px 16px;display:flex;gap:12px;align-items:center;justify-content:center}
+#msg{min-width:8em}.ok{color:#4cd98a}.err{color:#ff7a6b}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<section id="login"><h1>Paneli i adminit</h1>
+  <label for="pw">Kodi</label><input id="pw" type="password" autocomplete="current-password">
+  <div class="row"><button id="go">Hyr</button></div><p id="lm" class="err"></p></section>
+
+<section id="ed" hidden>
+  <h1>Ndrysho faqen</h1>
+  <div id="form"></div>
+</section>
+</main>
+<div class="bottom" id="bar" hidden><span id="msg" role="status"></span><button id="save">Ruaj ndryshimet</button><button class="g" id="out">Dil</button></div>
+
+<script>
+const $=id=>document.getElementById(id);
+let tok=sessionStorage.getItem("t")||"",D=null;
+const H=()=>({"Content-Type":"application/json",Authorization:"Bearer "+tok});
+const el=(t,p={},...k)=>{const e=document.createElement(t);Object.assign(e,p);e.append(...k);return e};
+
+function inp(label,obj,key,area){
+  const i=el(area?"textarea":"input",{value:obj[key]||""});
+  i.oninput=()=>obj[key]=i.value;
+  const l=el("label",{},label);l.append(i);return l;
+}
+function resize(file){return new Promise((ok,no)=>{
+  const im=new Image();im.onload=()=>{const m=1400,r=Math.min(1,m/Math.max(im.width,im.height));
+    const c=document.createElement("canvas");c.width=im.width*r;c.height=im.height*r;
+    c.getContext("2d").drawImage(im,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",.82))};
+  im.onerror=no;im.src=URL.createObjectURL(file)})}
+async function upload(file){
+  const data=await resize(file);
+  const r=await fetch("/api/upload",{method:"POST",headers:H(),body:JSON.stringify({data})});
+  if(!r.ok)throw new Error((await r.json()).error||"Gabim");
+  return (await r.json()).url;
+}
+function pick(multi,cb){
+  const f=el("input",{type:"file",accept:"image/*",multiple:multi});
+  f.onchange=async()=>{say("Po ngarkohet…");try{for(const x of f.files)await cb(await upload(x));say("Foto u ngarkua. Shtyp Ruaj.","ok")}catch(e){say(e.message,"err")}};
+  f.click();
+}
+function say(t,c){$("msg").textContent=t;$("msg").className=c||""}
+
+function render(){
+  const f=$("form");f.replaceChildren();
+  f.append(el("h2",{},"Faqja"),inp("Emri i biznesit",D,"brand"),inp("Slogani (ndaje me ·)",D,"tagline"),
+    inp("Hyrje",D,"intro",1),inp("Rreth nesh",D,"about",1));
+
+  f.append(el("h2",{},"Shërbimet"));
+  D.services.forEach((s,i)=>{const c=el("div",{className:"card"},inp("Titulli",s,"title"),inp("Përshkrimi",s,"text",1));
+    c.append(el("div",{className:"row"},el("button",{className:"r",textContent:"Fshije",onclick:()=>{D.services.splice(i,1);render()}})));f.append(c)});
+  f.append(el("button",{className:"g",textContent:"+ Shto shërbim",onclick:()=>{D.services.push({title:"",text:""});render()}}));
+
+  f.append(el("h2",{},"Makinat dhe çmimet"));
+  D.cars.forEach((x,i)=>{
+    const c=el("div",{className:"card"});
+    if(x.image)c.append(el("img",{className:"th",src:x.image}));
+    c.append(inp("Emri",x,"name"),inp("Përshkrimi",x,"details"),inp("Çmimi (p.sh. 50€ / ditë)",x,"price"));
+    c.append(el("div",{className:"row"},
+      el("button",{className:"g",textContent:x.image?"Ndrysho foton":"Shto foto",onclick:()=>pick(false,u=>{x.image=u;render()})}),
+      x.image?el("button",{className:"g",textContent:"Hiq foton",onclick:()=>{x.image="";render()}}):"",
+      el("button",{className:"r",textContent:"Fshi makinën",onclick:()=>{if(confirm("Ta fshij këtë makinë?")){D.cars.splice(i,1);render()}}}),
+      el("button",{className:"g",textContent:"↑",onclick:()=>{if(i){[D.cars[i-1],D.cars[i]]=[D.cars[i],D.cars[i-1]];render()}}}),
+      el("button",{className:"g",textContent:"↓",onclick:()=>{if(i<D.cars.length-1){[D.cars[i+1],D.cars[i]]=[D.cars[i],D.cars[i+1]];render()}}})));
+    f.append(c)});
+  f.append(el("button",{className:"g",textContent:"+ Shto makinë",onclick:()=>{D.cars.push({name:"",details:"",price:"",image:""});render()}}));
+
+  f.append(el("h2",{},"Galeria"));
+  const g=el("div",{className:"grid"});
+  D.gallery.forEach((u,i)=>g.append(el("div",{className:"card"},el("img",{src:u}),
+    el("div",{className:"row"},el("button",{className:"r",textContent:"Hiq",onclick:()=>{D.gallery.splice(i,1);render()}})))));
+  f.append(g,el("div",{className:"row"},el("button",{className:"g",textContent:"+ Shto foto",onclick:()=>pick(true,u=>{D.gallery.push(u);render()})})));
+
+  f.append(el("h2",{},"Kontakt"));
+  const k=D.contact;
+  f.append(inp("Telefon (p.sh. +355692066523)",k,"phone"),inp("WhatsApp (vetëm numrat, p.sh. 355692066523)",k,"whatsapp"),
+    inp("Email",k,"email"),inp("Instagram (pa @)",k,"instagram"),inp("TikTok (pa @)",k,"tiktok"),
+    inp("Facebook (link)",k,"facebook"),inp("Adresa",k,"address"),inp("Harta (koordinata ose adresë)",k,"map"));
+
+  f.append(el("h2",{},"Logo"));
+  if(D.logo)f.append(el("img",{src:D.logo,width:80,height:80,style:"border-radius:50%"}));
+  f.append(el("div",{className:"row"},el("button",{className:"g",textContent:"Ndrysho logon",onclick:()=>pick(false,u=>{D.logo=u;render()})})));
+}
+
+async function open(){
+  D=await(await fetch("/api/content")).json();
+  $("login").hidden=true;$("ed").hidden=false;$("bar").hidden=false;render();
+}
+async function login(){
+  tok=$("pw").value;
+  const r=await fetch("/api/login",{method:"POST",headers:H()});
+  if(!r.ok){$("lm").textContent="Kodi është i gabuar.";return}
+  sessionStorage.setItem("t",tok);open();
+}
+$("go").onclick=login;
+$("pw").onkeydown=e=>{if(e.key==="Enter")login()};
+$("save").onclick=async()=>{
+  const r=await fetch("/api/content",{method:"PUT",headers:H(),body:JSON.stringify(D)});
+  say(r.ok?"U ruajt.":"Nuk u ruajt. Hyr përsëri.",r.ok?"ok":"err");
+};
+$("out").onclick=()=>{sessionStorage.removeItem("t");location.reload()};
+if(tok)fetch("/api/login",{method:"POST",headers:H()}).then(r=>r.ok?open():sessionStorage.removeItem("t"));
+</script>
+</body>
+</html>
