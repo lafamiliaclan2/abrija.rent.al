@@ -38,8 +38,8 @@ const json = (d, status = 200) =>
   new Response(JSON.stringify(d), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
 
 const authed = (req) => {
-  const pass = Netlify.env.get("ADMIN_PASSWORD") || "abrijarent1";
-  return req.headers.get("Authorization") === `Bearer ${pass}`;
+  const pass = Netlify.env.get("ADMIN_PASSWORD");
+  return !!pass && req.headers.get("Authorization") === `Bearer ${pass}`;
 };
 
 const s = (v, n) => String(v ?? "").slice(0, n);
